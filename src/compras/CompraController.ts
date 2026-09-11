@@ -6,9 +6,13 @@ export class CompraController {
 
     constructor(private compraService: CompraService){}
 
+    @Get()
+    todasCompras(){
+        return this.compraService.getTodasCompras();
+    }
     @Get(':id')
     todasComprasPorId(id: number){
-        return this.compraService.getComprasPorId(id);
+        return this.compraService.getComprasPorUserId(id);
     }
 
     @Post()

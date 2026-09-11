@@ -1,15 +1,20 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaService } from "src/prisma/PrismaService";
+import { EstoqueService } from "src/estoque/EstoqueService"
 
 @Injectable()
 export class CompraService {
 
-    constructor(private prismaService: PrismaService) {}
+    constructor(private prismaService: PrismaService, private estoqueService: EstoqueService) {}
+    
+    getTodasCompras() {
+        return this.prismaService.compras.findMany();
+    }
 
-    getComprasPorId(id: number) {
+    async getComprasPorUserId(userId: number) {
         return this.prismaService.compras.findMany({
             where: {
-                id: id
+                userId
             },
             include: {
                 user: true,
@@ -32,23 +37,15 @@ export class CompraService {
 
         return this.prismaService.compras.create({
             data: {
-                user: {
-                    connect: {
-                        id: userId
-                    }
-                },
-                produto: {
-                    connect: {
-                        id: produtoId
-                    }
-                },
+                userId,        
+                produtoId,     
                 valorTotal: produto.valor,
-                dataCompra: new Date()
-            },
+                dataCompra: new Date() 
+        },
             include: {
                 user: true,
                 produto: true
-            }
-        });
+        }
+    });
     }
 }

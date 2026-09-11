@@ -19,8 +19,8 @@ export class ProdutoController{
     }
 
     @Post()
-    criarProduto(@Body() body:{nome: string, valor: number, quantidade: number}){
-        return this.produtoService.createProduto(body.nome, body.valor);
+    criarProduto(@Body() body:{nome: string, valor: number, quantidadeDisponivel: number}){
+        return this.produtoService.createProduto(body.nome, body.valor, body.quantidadeDisponivel);
     }
 
     @Delete(':id')

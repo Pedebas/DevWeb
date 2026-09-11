@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { BadRequestException, Injectable } from "@nestjs/common";
 import { PrismaService } from "src/prisma/PrismaService";
 
 @Injectable()
@@ -37,6 +37,23 @@ export class EstoqueService{
         }
     })
 }
+    async diminuirQuantidade(produtoId: number, quantidade: number = 1){
+        const temAinda = await this.prismaService.estoque.findUnique({
+            where: {produtoId},
+        });
+
+        if(!temAinda || temAinda.quantidadeDisponivel < quantidade) 
+            throw new BadRequestException('Acabou o estoque do produto')
+        
+        return this.prismaService.estoque.update({
+            where: {produtoId},
+            data: {
+                quantidadeDisponivel: {
+                    decrement: quantidade
+                }
+            }
+        })
+    }
 
     async deletarEstoque(){
         await this.prismaService.estoque.deleteMany();
